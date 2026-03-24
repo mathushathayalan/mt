@@ -1,0 +1,276 @@
+<!DOCTYPE html>
+<html lang="fr">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Smart Paris — Ville intelligente en temps réel</title>
+    <meta
+      name="description"
+      content="Plateforme Smart City pour Paris : Vélib' en temps réel, fontaines à eau, météo, qualité de l'air et assistant IA."
+    />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap"
+      rel="stylesheet"
+    />
+    <link
+      rel="stylesheet"
+      href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
+      integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY="
+      crossorigin=""
+    />
+    <link rel="stylesheet" href="./styles.css" />
+  </head>
+  <body>
+    <div class="page-shell">
+      <header class="site-header">
+        <a class="brand" href="#top">
+          <span class="brand-mark">SP</span>
+          <div>
+            <strong>Smart Paris</strong>
+            <span>Ville intelligente</span>
+          </div>
+        </a>
+
+        <button class="nav-toggle" id="navToggle" aria-label="Ouvrir la navigation">☰</button>
+
+        <nav class="site-nav" id="siteNav">
+          <a href="#utilite">Utilité</a>
+          <a href="#mobilite">Vélib'</a>
+          <a href="#fontaines">Fontaines</a>
+          <a href="#environnement">Environnement</a>
+          <a href="#assistant">Assistant IA</a>
+        </nav>
+      </header>
+
+      <main id="top">
+        <section class="hero">
+          <div class="hero-copy">
+            <p class="eyebrow">Smart City • Paris</p>
+            <h1>La ville en temps réel, pensée pour des usages concrets.</h1>
+            <p class="hero-text">
+              Ce site aide les habitants et visiteurs à <strong>se déplacer</strong>,
+              <strong>trouver de l'eau</strong>, <strong>anticiper la météo</strong> et
+              <strong>mieux comprendre l'environnement urbain</strong> depuis une seule interface.
+            </p>
+            <div class="hero-actions">
+              <a class="button primary" href="#mobilite">Voir la carte Vélib'</a>
+              <a class="button secondary" href="#assistant">Parler à l'assistant</a>
+            </div>
+            <ul class="hero-points">
+              <li>Données utiles, mises à jour en direct</li>
+              <li>Navigation fluide entre mobilité, services et environnement</li>
+              <li>Interface responsive inspirée d'une ville intelligente</li>
+            </ul>
+          </div>
+
+          <div class="hero-panel">
+            <div class="glass-card live-card">
+              <span class="badge">Instantané urbain</span>
+              <div class="metrics-grid">
+                <article>
+                  <p>Température</p>
+                  <strong id="heroTemp">--°C</strong>
+                </article>
+                <article>
+                  <p>Qualité air</p>
+                  <strong id="heroAqi">--</strong>
+                </article>
+                <article>
+                  <p>Stations Vélib'</p>
+                  <strong id="heroStations">--</strong>
+                </article>
+                <article>
+                  <p>Fontaines</p>
+                  <strong id="heroFountains">--</strong>
+                </article>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section class="section" id="utilite">
+          <div class="section-heading">
+            <p class="eyebrow">Pourquoi ce site ?</p>
+            <h2>Une interface qui transforme les données urbaines en décisions rapides.</h2>
+          </div>
+          <div class="utility-grid">
+            <article class="glass-card utility-card">
+              <h3>Se déplacer intelligemment</h3>
+              <p>Comparer les stations Vélib' proches, voir les vélos disponibles et cibler une station précise grâce à la recherche.</p>
+            </article>
+            <article class="glass-card utility-card">
+              <h3>Se rafraîchir facilement</h3>
+              <p>Trouver rapidement une fontaine à eau dans la ville, avec la carte et la liste des points d'accès utiles.</p>
+            </article>
+            <article class="glass-card utility-card">
+              <h3>Anticiper son quotidien</h3>
+              <p>Consulter la météo, la qualité de l'air, et quelques indicateurs environnementaux avant de sortir.</p>
+            </article>
+            <article class="glass-card utility-card">
+              <h3>Être accompagné</h3>
+              <p>Le chatbot IA répond aux questions sur les usages du site et aide à lire rapidement les informations disponibles.</p>
+            </article>
+          </div>
+        </section>
+
+        <section class="section" id="mobilite">
+          <div class="section-heading section-row">
+            <div>
+              <p class="eyebrow">Mobilité</p>
+              <h2>Carte Vélib' en temps réel</h2>
+            </div>
+            <div class="inline-stats">
+              <span class="chip">Stations chargées : <strong id="velibCount">--</strong></span>
+              <span class="chip">Mise à jour : <strong id="velibUpdated">--</strong></span>
+            </div>
+          </div>
+
+          <div class="section-layout two-columns">
+            <div class="glass-card panel">
+              <div class="toolbar">
+                <label class="search-field">
+                  <span>🔎</span>
+                  <input id="velibSearch" type="search" placeholder="Rechercher une station Vélib'" />
+                </label>
+                <button class="button tertiary" id="locateVelibBtn">Autour de moi</button>
+              </div>
+              <div id="velibMap" class="map"></div>
+            </div>
+
+            <aside class="glass-card panel side-panel">
+              <div class="panel-title-row">
+                <h3>Stations trouvées</h3>
+                <span id="velibSearchCount" class="muted">0 résultat</span>
+              </div>
+              <div id="velibList" class="list"></div>
+            </aside>
+          </div>
+        </section>
+
+        <section class="section" id="fontaines">
+          <div class="section-heading section-row">
+            <div>
+              <p class="eyebrow">Commodités</p>
+              <h2>Fontaines à eau accessibles</h2>
+            </div>
+            <div class="inline-stats">
+              <span class="chip">Points chargés : <strong id="fountainCount">--</strong></span>
+            </div>
+          </div>
+
+          <div class="section-layout two-columns reverse-mobile">
+            <aside class="glass-card panel side-panel">
+              <div class="toolbar compact">
+                <label class="search-field">
+                  <span>💧</span>
+                  <input id="fountainSearch" type="search" placeholder="Rechercher une adresse ou un type de fontaine" />
+                </label>
+              </div>
+              <div id="fountainList" class="list"></div>
+            </aside>
+            <div class="glass-card panel">
+              <div id="fountainMap" class="map"></div>
+            </div>
+          </div>
+        </section>
+
+        <section class="section" id="environnement">
+          <div class="section-heading">
+            <p class="eyebrow">Environnement</p>
+            <h2>Météo et qualité de l'air à Paris</h2>
+          </div>
+
+          <div class="environment-grid">
+            <article class="glass-card env-card env-main">
+              <div class="env-top">
+                <div>
+                  <p class="label">Conditions actuelles</p>
+                  <h3 id="weatherSummary">Chargement...</h3>
+                </div>
+                <div class="weather-icon" id="weatherEmoji">⛅</div>
+              </div>
+              <div class="metric-row large">
+                <div>
+                  <span>Température</span>
+                  <strong id="currentTemp">--°C</strong>
+                </div>
+                <div>
+                  <span>Ressenti</span>
+                  <strong id="apparentTemp">--°C</strong>
+                </div>
+                <div>
+                  <span>Vent</span>
+                  <strong id="windSpeed">-- km/h</strong>
+                </div>
+                <div>
+                  <span>Humidité</span>
+                  <strong id="humidity">--%</strong>
+                </div>
+              </div>
+            </article>
+
+            <article class="glass-card env-card">
+              <p class="label">Qualité de l'air</p>
+              <h3 id="airQualityLabel">--</h3>
+              <div class="aqi-value" id="airQualityValue">--</div>
+              <div class="aqi-bar"><div id="aqiBarFill"></div></div>
+              <div class="metric-row small">
+                <div><span>PM2.5</span><strong id="pm25">--</strong></div>
+                <div><span>PM10</span><strong id="pm10">--</strong></div>
+                <div><span>NO₂</span><strong id="no2">--</strong></div>
+                <div><span>O₃</span><strong id="ozone">--</strong></div>
+              </div>
+            </article>
+
+            <article class="glass-card env-card tips-card">
+              <p class="label">Conseil intelligent</p>
+              <div id="smartTip" class="smart-tip">Analyse en cours...</div>
+            </article>
+          </div>
+        </section>
+
+        <section class="section" id="assistant">
+          <div class="section-heading">
+            <p class="eyebrow">Assistant IA</p>
+            <h2>Un chatbot pour guider les usages du site.</h2>
+          </div>
+
+          <div class="chat-layout glass-card">
+            <div class="chat-header">
+              <div>
+                <h3>Smart Paris Assistant</h3>
+                <p>Propulsé par Gemini</p>
+              </div>
+              <span class="chip">gemini-3-flash-preview</span>
+            </div>
+
+            <div id="chatMessages" class="chat-messages">
+              <div class="message assistant">
+                Bonjour 👋 Je peux vous aider à comprendre les données du tableau de bord, trouver l'utilité d'une fonctionnalité ou vous orienter dans Paris.
+              </div>
+            </div>
+
+            <form id="chatForm" class="chat-form">
+              <input
+                id="chatInput"
+                type="text"
+                placeholder="Ex. Où voir rapidement les stations Vélib' avec le plus de vélos ?"
+                autocomplete="off"
+              />
+              <button class="button primary" type="submit">Envoyer</button>
+            </form>
+          </div>
+        </section>
+      </main>
+    </div>
+
+    <script
+      src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
+      integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo="
+      crossorigin=""
+    ></script>
+    <script type="module" src="./app.js"></script>
+  </body>
+</html>
